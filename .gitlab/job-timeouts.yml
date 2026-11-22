@@ -4,9 +4,12 @@ build:
   timeout: 75 minutes
 
 code_quality_rubocop:
-  extends: .timeout_override
+  extends: .code_quality_base
   # A cache miss requires native gems such as sassc to compile.
   timeout: 45 minutes
+
+.code_quality_base:
+  extends: .timeout_override
 
 .timeout_override:
   # Keep jobs omitted by the planner disabled.
