@@ -1,0 +1,16 @@
+build:
+  extends: .timeout_override
+  # Cold builds can spend several minutes exporting the BuildKit cache.
+  timeout: 75 minutes
+
+code_quality_rubocop:
+  extends: .timeout_override
+  # A cache miss requires native gems such as sassc to compile.
+  timeout: 45 minutes
+
+.timeout_override:
+  # Keep jobs omitted by the planner disabled.
+  rules:
+    - when: never
+  script:
+    - exit 1
