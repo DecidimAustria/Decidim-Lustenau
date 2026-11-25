@@ -1,3 +1,9 @@
+# Keep the 0.31 migration window explicit without adding deploy jobs to MRs.
+include:
+  - local: .gitlab/upgrade-staging-gate.yml
+    rules:
+      - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
 build:
   extends: .timeout_override
   # Cold builds can spend several minutes exporting the BuildKit cache.
