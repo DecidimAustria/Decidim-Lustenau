@@ -1,6 +1,44 @@
-# Lustenau 0.31.9 upgrade preparation
+# Lustenau 0.31.9 upgrade
 
-Prepared locally for official Decidim **0.31.9** on `upgrade/lustenau-0.31.9`, based on current main `86ef9e52`. This retargets the previous 0.31.7 preparation, preserving later security/runtime and CI updates from main. The companion Terraform branch has the same name. Local validation changed no customer data. Alex subsequently authorized publication, MR image verification and the coordinated staging rollout; production promotion remains separate. Myrevolution remains outside this work.
+Staging and production run official Decidim **0.31.9** following the authorized rollouts on 2026-11-25. Technical checks passed in both environments. Alex confirmed successful login and upload tests on staging, then authorized production. The preparation below started on `upgrade/lustenau-0.31.9` from main `86ef9e52`. Myrevolution remains outside this work.
+
+## Staging rollout, 2026-11-25
+
+[Application MR !95](https://gitlab.webface.at/mitgestalten/decidim-lustenau/-/merge_requests/95) merged as `729c5a32ea1a7e6dd6cda8e521dd2599734675c7`. All MR jobs passed. [Main image build 29304](https://gitlab.webface.at/mitgestalten/decidim-lustenau/-/jobs/29304) succeeded, and its artifact, registry API and running pods agree on digest `sha256:8303b2adb1ab4710231e3bec90a28f0508a41e36f7f53600bdc9f2cb6b02ded0`. MR and main used identical CI-component runtime files.
+
+Terraform !6 is merged. Protected-main plan 29297 contained exactly one Lustenau DB_MIGRATE update; apply 29298 succeeded with zero additions/deletions and one change. The live value is `RAILS_ENV=production bundle exec rails db:migrate data:migrate`. Do not replay an old 0.30-image deployment with this command.
+
+In explicit context `kubernetes-admin@cluster1`, namespace `decidim-lustenau-staging`, old web and GoodJob were paused before backup and migration. CNPG backup `pre-0319-upgrade-20261125171349` completed at 17:13:53 UTC, Barman ID `20261125T171350`, begin/end WAL `000000860000016100000012`. [Staging job 29305](https://gitlab.webface.at/mitgestalten/decidim-lustenau/-/jobs/29305) ran with the one-off variable `AUTO_DEVOPS_ATOMIC_RELEASE=false`, avoiding an automatic return to the incompatible old image after schema changes. It succeeded at 17:16:45 UTC, Helm revision 81. Both new Deployments are 1/1 ready with zero restarts.
+
+Verified results:
+
+- All 39 schema and ten data migrations completed; no pending schema migrations and all ten data entries are up.
+- Five users, zero groups/responses/choices and the single registration remain. History has 250 entries versus 249 before migration; the additional entry records a StaticPage created during migration. Hero, banner and HTML block IDs, ordering and fractional publication times are retained; settings hashes match the reviewed migration output.
+- Ten reviewed one-time release tasks completed. Valuator/evaluation, nickname, action-log, survey-permission, deleted-user/follow and private-export corrections are recorded. Groups, SMS authorizations, deleted users, private spaces and private exports/attachments all had zero candidates. The mail-producing group aggregate and SMS revocation were skipped as inapplicable. General storage cleanup was not run.
+- Homepage de/en, process index, API docs, CSS and JavaScript return 200. Empty `/assemblies.json` explains the intentional `/assemblies` HTML 404; a missing route also returns 404.
+- No HTTP 500s or unexpected exception classes appeared in the new pod log sample. The observed RoutingErrors came from the expected 404 checks. GoodJob has zero unfinished/errored jobs. Actual main-image runtime versions match the target, UID is 1000, PNG conversion works and MSL is denied by the application policy.
+
+The temporary manual staging gate is removed by the CI/documentation follow-up. Full MR/main and documentation-only main CI lint verify restored automatic staging, preserved manual production and existing timeouts. The follow-up changes no runtime source or dependencies; its push skips an unnecessary rebuild of the already verified application image.
+
+The container scan completed but reports eight critical and 195 high Debian package findings, with no fixed package versions proposed by the report. All six packages behind the critical findings have the same versions as the pre-upgrade staging image. This is not evidence that the findings are unreachable. The full report is preserved privately for separate security follow-up. CNPG also warned that native Barman support must move to the plugin before a future 1.32 cluster upgrade; the current backup succeeded.
+
+Private operational evidence is in the workspace `.upgrade-backups/lustenau0319-staging-20261125/`; the workspace report `LUSTENAU-031-STAGING.md` records the complete rollout. Alex confirmed successful staging login and upload tests after the technical rollout. The production rollout and its separate backup/data verification are recorded below. Real mail delivery and client-side Matomo/consent behavior remain untested.
+
+## Production rollout, 2026-11-25
+
+Alex authorized production after successful staging login/upload checks. The same tested image/main `729c5a32` was promoted through [100% rollout job 29309](https://gitlab.webface.at/mitgestalten/decidim-lustenau/-/jobs/29309), with `AUTO_DEVOPS_ATOMIC_RELEASE=false` for this migration run. No new image build was required. The job succeeded at 18:37:08 UTC, Helm revision 40.
+
+Operations used context `kubernetes-admin@cluster1`, namespace `decidim-lustenau-production`. Old web and GoodJob were stopped before fresh CNPG backup `pre-0319-upgrade-20261125183409`, completed at 18:34:14 UTC. Its Barman ID is `20261125T183409`; begin/end WAL is `0000008C000001650000002C`. Backup completion and WAL metadata were verified before playing the rollout. A restore was not performed.
+
+All 39 schema and ten data migrations completed. Both new Deployments are 1/1 ready, zero restarts, on digest `sha256:8303b2adb1ab4710231e3bec90a28f0508a41e36f7f53600bdc9f2cb6b02ded0`. No pending schema/data migrations remain. Per-record digests confirm preservation of all 84 responses, eleven options, the single registration and selected identity/password fields of all 1,079 users. There were no response choices. Raw user content and credentials were not exported. The six tracked hero/banner/HTML blocks retain their metadata and expected migrated settings; four other process-hero blocks were outside that pre-upgrade snapshot. The 1,115-byte header snippet and its digest are unchanged. PaperTrail has 7,284 entries versus 7,283 before migration, with the migration-created StaticPage accounting for the extra entry.
+
+All ten reviewed one-time tasks listed for staging also completed on production. There are no groups, SMS authorizations, private spaces, private exports or export attachments. The two previously deleted users have no remaining checked references or associated records, so their correction task was empty. Group notification aggregates, SMS revocation and general storage cleanup were not run.
+
+Homepage checks pass in all eight configured locales, including the Arabic native menu name. Process index, API docs, core CSS/JS and expected 404 handling pass. Matomo source remains present and the CSP is unchanged; scripts were not executed to test analytics/consent. Actual production UID 1000 and local PNG/MSL policy checks pass. The new web/GoodJob log sample contains no HTTP 500 completions or unexpected exception classes.
+
+Fifteen **pre-existing** `ActionMailer::MailDeliveryJob` failures with `Net::ReadTimeout`, dated 2026-11-15 and 2026-11-24, remain. No new failed jobs appeared and no jobs are unfinished. Those emails were not retried. Mail transport needs a separate review; this upgrade does not establish successful delivery. Login/upload tests were performed by Alex on staging, not by the agent on production.
+
+Private evidence is in `.upgrade-backups/lustenau0319-production-20261125/`; the workspace report is `LUSTENAU-031-PRODUCTION.md`. The CI/documentation follow-up restores automatic staging. Alex explicitly allowed this one housekeeping commit without a signature after the configured 1Password signer failed. Global Git signing remains enabled. The follow-up changes only CI and this runbook, so the deployed application image remains the one verified above.
 
 ## Updated target, 2026-11-25
 

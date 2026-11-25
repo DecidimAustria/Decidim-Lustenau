@@ -1,5 +1,0 @@
-# Temporary 0.31 rollout gate: build first, pause old web/worker, then play.
-# Preserve the Auto DevOps staging job's inherited script and rules.
-staging:
-  when: manual
-  allow_failure: false
