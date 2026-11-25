@@ -3,35 +3,10 @@
 source "https://rubygems.org"
 
 ruby "3.3.14"
-DECIDIM_VERSION = { git: "https://github.com/DecidimAustria/decidim", branch: 'security/0.30-concurrent-ruby-20261110' }
+DECIDIM_VERSION = "0.31.9"
 
 gem "decidim", DECIDIM_VERSION
-
-# Keep all bundled framework components on the same patched Git revision.
-%w[
-  decidim-accountability
-  decidim-admin
-  decidim-api
-  decidim-assemblies
-  decidim-blogs
-  decidim-budgets
-  decidim-comments
-  decidim-core
-  decidim-debates
-  decidim-forms
-  decidim-generators
-  decidim-meetings
-  decidim-pages
-  decidim-participatory_processes
-  decidim-proposals
-  decidim-sortitions
-  decidim-surveys
-  decidim-system
-  decidim-verifications
-].each do |component|
-  gem component, DECIDIM_VERSION.merge(require: false)
-end
-gem "decidim-decidim_awesome", "~> 0.13.0"
+gem "decidim-decidim_awesome", "~> 0.14.0"
 # gem "decidim-conferences", DECIDIM_VERSION
 #gem "decidim-consultations", DECIDIM_VERSION
 # gem "decidim-elections", DECIDIM_VERSION
