@@ -97,6 +97,7 @@ Rails.application.configure do
   config.action_mailer.smtp_settings = {
     :address        => Decidim::Env.new("SMTP_ADDRESS").to_s,
     :port           => Decidim::Env.new("SMTP_PORT", 587).to_i,
+    :read_timeout   => Integer(ENV.fetch("SMTP_READ_TIMEOUT", "15"), 10),
     :authentication => Decidim::Env.new("SMTP_AUTHENTICATION", "plain").to_s,
     :user_name      => Decidim::Env.new("SMTP_USERNAME").to_s,
     :password       => Decidim::Env.new("SMTP_PASSWORD").to_s,
