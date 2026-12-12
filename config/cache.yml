@@ -1,0 +1,6 @@
+production:
+  store_options:
+    expires_in: <%= 1.day.to_i %>
+    max_age: <%= 1.day.to_i %>
+    max_size: <%= 256.megabytes %>
+    namespace: decidim_lustenau

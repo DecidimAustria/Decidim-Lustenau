@@ -37,6 +37,9 @@ gem "puma", ">= 5.0.0"
 gem 'hiredis'
 gem "redis", :require => ["redis", "redis/connection/hiredis"]
 
+gem "solid_cache", "1.0.10"
+gem "solid_cable", "4.0.2"
+
 gem "stackprof"
 
 gem "sentry-ruby"

@@ -5,6 +5,10 @@ test:
   adapter: async
 
 production:
+<% if %w[staging production].include?(ENV["GITLAB_ENVIRONMENT_NAME"]) %>
+  adapter: solid_cable
+  message_retention: 1.hour
+<% else %>
   adapter: redis
   url: redis://myMaster/0
   password: <%= ENV.fetch('REDIS_PASSWORD', nil) %>
@@ -13,3 +17,4 @@ production:
     port: 26379
   - host: redis-sentinel-additional
     port: 26379
+<% end %>

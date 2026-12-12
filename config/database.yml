@@ -21,7 +21,8 @@ default: &default
   encoding: unicode
   # For details on connection pooling, see rails configuration guide
   # http://guides.rubyonrails.org/configuring.html#database-pooling
-  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  # The deployed app shares the primary pool with Cable polling and cache expiry.
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS", 5).to_i + (%w[staging production].include?(ENV["GITLAB_ENVIRONMENT_NAME"]) ? 5 : 0) %>
   #host: <%= ENV.fetch("DATABASE_HOST") { "localhost" } %>
   #port: <%= ENV.fetch("DATABASE_PORT") { "5432" } %>
   #username: <%= ENV.fetch("DATABASE_USERNAME") { "" } %>
