@@ -458,6 +458,7 @@ GEM
       logger
     faraday-net_http (3.4.4)
       net-http (~> 0.5)
+    ffi (1.17.2)
     ffi (1.17.2-arm64-darwin)
     ffi (1.17.2-x86_64-linux-gnu)
     fiber-storage (1.0.1)
@@ -545,9 +546,7 @@ GEM
       logger
     ice_cube (0.17.0)
     ice_nine (0.11.2)
-    image_processing (1.14.0)
-      mini_magick (>= 4.9.5, < 6)
-      ruby-vips (>= 2.0.17, < 3)
+    image_processing (2.3.4)
     invisible_captcha (0.13.0)
       rails (>= 3.2.0)
     io-console (0.9.4)
@@ -611,6 +610,7 @@ GEM
     mime-types-data (3.2026.1006)
     mini_magick (4.13.2)
     mini_mime (1.1.5)
+    mini_portile2 (2.8.9)
     minitest (5.25.5)
     msgpack (1.8.7)
     multi_xml (0.9.1)
@@ -627,6 +627,9 @@ GEM
     net-smtp (0.5.2)
       net-protocol
     nio4r (2.7.4)
+    nokogiri (1.19.7)
+      mini_portile2 (~> 2.8.2)
+      racc (~> 1.4)
     nokogiri (1.19.7-arm64-darwin)
       racc (~> 1.4)
     nokogiri (1.19.7-x86_64-linux-gnu)
@@ -679,6 +682,7 @@ GEM
       cgi
       omniauth-oauth (~> 1.2)
       rack
+    open3 (0.2.1)
     openssl (4.0.2)
     orm_adapter (0.5.0)
     ostruct (0.6.1)
@@ -783,8 +787,9 @@ GEM
     rb-fsevent (0.11.2)
     rb-inotify (0.11.1)
       ffi (~> 1.0)
-    rbs (3.9.3)
+    rbs (3.10.4)
       logger
+      tsort
     rdoc (7.2.0)
       erb
       psych (>= 4.0.0)
@@ -936,24 +941,28 @@ GEM
     snaky_hash (2.0.7)
       hashie (>= 0.1.0, < 6)
       version_gem (~> 1.1, >= 1.1.14)
-    solargraph (0.54.3)
+    solargraph (0.59.2)
+      ast (~> 2.4.3)
       backport (~> 1.2)
       benchmark (~> 0.4)
-      bundler (~> 2.0)
+      bundler (>= 2.0)
       diff-lcs (~> 1.4)
       jaro_winkler (~> 1.6, >= 1.6.1)
       kramdown (~> 2.3)
       kramdown-parser-gfm (~> 1.1)
       logger (~> 1.6)
       observer (~> 0.1)
+      open3 (~> 0.2.1)
       ostruct (~> 0.6)
       parser (~> 3.0)
-      rbs (~> 3.3)
+      prism (~> 1.4)
+      rbs (>= 3.10.0)
       reverse_markdown (~> 3.0)
-      rubocop (~> 1.38)
+      rubocop (~> 1.76)
       thor (~> 1.0)
       tilt (~> 2.0)
       yard (~> 0.9, >= 0.9.24)
+      yard-activesupport-concern (~> 0.0)
       yard-solargraph (~> 0.1)
     solid_cable (4.0.2)
       actioncable (>= 7.2)
@@ -1039,6 +1048,8 @@ GEM
     xpath (3.2.0)
       nokogiri (~> 1.8)
     yard (0.9.45)
+    yard-activesupport-concern (0.0.1)
+      yard (>= 0.8)
     yard-solargraph (0.1.0)
       yard (~> 0.9)
     zeitwerk (2.7.2)
@@ -1062,6 +1073,7 @@ DEPENDENCIES
   good_job (~> 3.27)
   hiredis
   i18n
+  image_processing (~> 2.3.4)
   letter_opener_web (~> 2.0)
   listen (~> 3.1)
   net-imap (~> 0.5.15)
@@ -1070,6 +1082,7 @@ DEPENDENCIES
   puma (>= 5.0.0)
   rectify (~> 0.13.0)
   redis
+  ruby-vips (~> 2.3.0)
   sentry-rails
   sentry-ruby
   solargraph
@@ -1080,8 +1093,11 @@ DEPENDENCIES
   web-console (~> 4.2)
   wicked_pdf (~> 2.1)
 
+OVERRIDES
+  "image_processing", version: "~> 2.3.4"
+
 RUBY VERSION
-   ruby 3.3.14p208
+  ruby 3.3.14p208
 
 BUNDLED WITH
-   2.4.19
+  4.1.4

@@ -5,6 +5,12 @@ source "https://rubygems.org"
 ruby "3.3.14"
 DECIDIM_VERSION = "0.31.9"
 
+# Decidim still pins image_processing to 1.x. Remove this override once
+# decidim-core accepts the upstream dispatch and source validation fixes.
+override "image_processing", version: "~> 2.3.4"
+gem "image_processing", "~> 2.3.4", require: false
+gem "ruby-vips", "~> 2.3.0", require: false
+
 gem "decidim", DECIDIM_VERSION
 gem "decidim-decidim_awesome", "~> 0.14.0"
 # gem "decidim-conferences", DECIDIM_VERSION
